@@ -1,0 +1,9 @@
+project: savantenvs/Ripes
+target: assembler-mips
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/assembler-mips/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_assembler_mips
+    libfuzzer: true
+    timeout: 5

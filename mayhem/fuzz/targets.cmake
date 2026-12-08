@@ -1,0 +1,30 @@
+# Fuzz harness targets, linked against upstream ripes_lib (included at the end of the top-level
+# CMakeLists.txt by hook.cmake).
+set(RIPES_FUZZ_STANDALONE_OBJ "" CACHE FILEPATH "LLVM standalone driver object (C linkage)")
+set(RIPES_FUZZ_LSAN_OFF "" CACHE FILEPATH "mayhem/lsan_off.cc (__lsan_is_turned_off hook)")
+
+function(ripes_fuzz_target name src)
+  foreach(kind fuzz standalone)
+    if(kind STREQUAL "fuzz")
+      set(tgt ${name})
+      add_executable(${tgt} ${RIPES_FUZZ_DIR}/${src} ${RIPES_FUZZ_LSAN_OFF})
+      target_link_options(${tgt} PRIVATE -fsanitize=fuzzer)
+    else()
+      set(tgt ${name}-standalone)
+      add_executable(${tgt} ${RIPES_FUZZ_DIR}/${src} ${RIPES_FUZZ_LSAN_OFF}
+                            ${RIPES_FUZZ_STANDALONE_OBJ})
+    endif()
+    set_target_properties(${tgt} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/mayhem-fuzz)
+    target_compile_definitions(${tgt} PRIVATE ${ARGN})
+    target_include_directories(${tgt} PRIVATE ${CMAKE_SOURCE_DIR}/src ${RIPES_FUZZ_DIR})
+    target_link_libraries(${tgt} PRIVATE ripes_lib Qt6::Core Qt6::Widgets)
+  endforeach()
+endfunction()
+
+ripes_fuzz_target(fuzz_assembler_rv32 fuzz_assembler.cpp RIPES_FUZZ_ISA=0)
+ripes_fuzz_target(fuzz_assembler_rv64 fuzz_assembler.cpp RIPES_FUZZ_ISA=1)
+ripes_fuzz_target(fuzz_assembler_mips fuzz_assembler.cpp RIPES_FUZZ_ISA=2)
+ripes_fuzz_target(fuzz_disassembler_rv32 fuzz_disassembler.cpp RIPES_FUZZ_ISA=0)
+ripes_fuzz_target(fuzz_disassembler_rv64 fuzz_disassembler.cpp RIPES_FUZZ_ISA=1)
+ripes_fuzz_target(fuzz_elf fuzz_elf.cpp RIPES_FUZZ_ISA=0)
+ripes_fuzz_target(fuzz_elf_rv64 fuzz_elf.cpp RIPES_FUZZ_ISA=1)

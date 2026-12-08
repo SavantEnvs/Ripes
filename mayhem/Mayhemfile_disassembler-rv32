@@ -1,0 +1,9 @@
+project: savantenvs/Ripes
+target: disassembler-rv32
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/disassembler-rv32/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_disassembler_rv32
+    libfuzzer: true
+    timeout: 5
